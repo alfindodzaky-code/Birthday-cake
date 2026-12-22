@@ -1,33 +1,99 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Animated Birthday Cake</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="balloons" id="balloons"></div>
-<canvas id="cv"></canvas>
-<div class="stage">
-  <div class="cake" id="cake">
-    <div class="candles">
-      <div class="candle"><div class="flame"></div><i class="smoke"></i></div>
-      <div class="candle"><div class="flame"></div><i class="smoke"></i></div>
-      <div class="candle"><div class="flame"></div><i class="smoke"></i></div>
-    </div>
-    <div class="layer top"><span class="cherry"></span></div>
-    <div class="layer mid"></div>
-    <div class="layer bot"></div>
-    <div class="plate"></div>
-  </div>
-  <div class="msg"><div class="hb" id="hb"></div><div class="nm" id="nm"></div></div>
-</div>
-<div class="ui">
-  <button id="blow">🕯️ Tiup lilin</button>
-  <button id="relight">🔥 Nyalakan lagi</button>
-  <button id="party">🎉 Confetti</button>
-</div>
-<script src="script.js"></script>
-</body>
-</html>
+<title>Selamat Ulang Tahun, Rashya Aryani</title>
+<meta name="claude:search" content="Halaman ucapan ulang tahun interaktif untuk Rashya Aryani. Ada kue dengan lilin yang bisa ditiup, lagu, balon, confetti, dan surat kejutan.">
+<link href="https://fonts.googleapis.com/css2?family=Lobster+Two:wght@700&family=Nunito:wght@400;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#2b1240;--card:#3f1d5a;--ink:#fff4fb;--pink:#ff7ab8;--butter:#ffd766;--mint:#7ee8c8;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,sans-serif;text-align:center;overflow-x:hidden}
+main{max-width:560px;margin:auto;padding:24px 16px 60px}
+h1,h2{font-family:'Lobster Two',cursive;line-height:1.15}
+h1{font-size:clamp(2.6rem,13vw,4.2rem);color:var(--pink);text-shadow:3px 4px 0 #0005}
+h2{font-size:1.8rem;color:var(--butter);margin:44px 0 12px}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+button,input{font:800 1rem Nunito,sans-serif;border-radius:99px;padding:12px 18px;border:2px solid var(--pink)}
+button{background:var(--pink);color:#2b1240;cursor:pointer;margin:4px}
+button.alt{background:none;color:var(--ink)}
+input{background:var(--card);color:var(--ink);width:100%;max-width:260px;text-align:center}
+.cake{position:relative;width:280px;margin:80px auto 16px}
+.candles{display:flex;justify-content:center;gap:14px;position:absolute;bottom:100%;width:100%}
+.candle{width:12px;height:52px;background:repeating-linear-gradient(45deg,#fff 0 6px,var(--mint) 6px 12px);position:relative;border:0;padding:0;margin:0;border-radius:3px}
+.flame{position:absolute;bottom:100%;left:-2px;width:16px;height:26px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 50% 70%,#fff,var(--butter) 40%,#ff7a2f);box-shadow:0 0 22px 8px #ffb3478c;animation:f .25s infinite alternate}
+@keyframes f{to{transform:scale(.88,1.1) rotate(4deg)}}
+.out .flame{animation:smoke 1.4s forwards;background:#ccc;box-shadow:none}
+@keyframes smoke{to{transform:translateY(-40px) scale(1.6);opacity:0}}
+.tier{margin:auto;height:64px;border-radius:14px 14px 4px 4px;background:radial-gradient(circle at 12px 0,#fff4fb 13px,transparent 14px) 0 0/28px 100% repeat-x,#e0559a}
+.t1{width:200px}.t2{width:250px;background-color:#8a4bd0}.t3{width:280px;background-color:#d9468c}
+.plate{height:12px;width:320px;margin-left:-20px;background:var(--butter);border-radius:50%}
+.box{font-size:6rem;background:none;border:0;transition:transform .2s}.box:hover{transform:rotate(-6deg) scale(1.1)}
+.letter{background:#fff4fb;color:#3f1d5a;border-radius:14px;padding:22px;text-align:left;min-height:80px;margin-top:8px;white-space:pre-line}
+.balloon{position:fixed;bottom:-120px;width:52px;height:66px;border-radius:50%;border:0;padding:0;z-index:4;animation:up 11s linear forwards}
+.balloon:after{content:"";position:absolute;top:100%;left:50%;height:50px;border-left:1px solid #fff8}
+@keyframes up{to{transform:translateY(-130vh)}}
+#photo{display:none;max-width:100%;border:10px solid #fff;border-bottom-width:40px;margin:16px auto;rotate:-3deg}
+[hidden]{display:none}
+</style></head><body>
+<canvas id="c"></canvas>
+<main>
+<h1>Selamat ulang tahun,<br>Rashya Aryani!</h1>
+<p>Buat harapanmu dulu, lalu tiup lilinnya.</p>
+<div class="cake"><div class="candles" id="candles"></div><div class="tier t1"></div><div class="tier t2"></div><div class="tier t3"></div><div class="plate"></div></div>
+<p id="status" aria-live="polite"></p>
+<input id="blow" placeholder="Ketik “tiup” lalu Enter" aria-label="Ketik tiup">
+<div><button id="mic">Tiup pakai mikrofon</button><button id="hold" class="alt">Tahan untuk meniup</button><button id="relight" class="alt">Nyalakan lagi</button></div>
+<div><button id="song" class="alt">Putar lagu</button><button id="party" class="alt">Terbangkan balon</button></div>
+
+<h2>Tulis harapanmu</h2>
+<input id="wish" placeholder="Harapanku…" aria-label="Harapan"><button id="send">Kirim ke bintang</button>
+<p id="wished"></p>
+
+<h2>Ada kado untukmu</h2>
+<button class="box" id="gift" aria-label="Buka kado">🎁</button>
+<div class="letter" id="letter" hidden></div>
+
+<h2>Pasang foto Rashya</h2>
+<input type="file" id="file" accept="image/*" aria-label="Pilih foto">
+<img id="photo" alt="Foto Rashya">
+</main>
+<script>
+const $=id=>document.getElementById(id),say=t=>$('status').textContent=t;
+const cv=$('c'),x=cv.getContext('2d');let bits=[];
+function boom(n=180){cv.width=innerWidth;cv.height=innerHeight;const run=bits.length;
+for(let i=0;i<n;i++)bits.push({x:cv.width/2,y:cv.height/2,vx:Math.random()*14-7,vy:Math.random()*-15,c:['#ff7ab8','#ffd766','#7ee8c8','#fff'][i%4]});if(!run)draw()}
+function draw(){x.clearRect(0,0,cv.width,cv.height);bits.forEach(b=>{b.x+=b.vx;b.y+=b.vy;b.vy+=.28;b.vx*=.99;x.fillStyle=b.c;x.fillRect(b.x,b.y,8,12)});bits=bits.filter(b=>b.y<cv.height);if(bits.length)requestAnimationFrame(draw)}
+const lit=()=>document.querySelectorAll('.candle:not(.out)');
+function light(){$('candles').innerHTML='<button class="candle" aria-label="Matikan lilin"><span class="flame"></span></button>'.repeat(7);say('7 lilin menyala.')}
+function out(el){if(!el||el.classList.contains('out'))return;el.classList.add('out');const n=lit().length;say(n?n+' lilin lagi, tiup terus!':'Yeay! Semua lilin padam. Semoga harapanmu terkabul ✨');if(!n){boom(260);balloons();play()}}
+const all=()=>[...lit()].forEach((c,i)=>setTimeout(()=>out(c),i*120));
+$('candles').onclick=e=>out(e.target.closest('.candle'));
+$('relight').onclick=light;light();
+$('blow').onkeydown=e=>{if(e.key==='Enter'){/tiup|fu+h/i.test(e.target.value)?all():say('Ketik kata “tiup” ya.');e.target.value=''}};
+let t;const stop=()=>clearInterval(t);
+$('hold').onpointerdown=()=>{stop();t=setInterval(()=>out(lit()[0]),280)};
+['pointerup','pointerleave','pointercancel'].forEach(v=>$('hold').addEventListener(v,stop));
+$('hold').onclick=e=>{if(!e.detail)all()};
+let mic;
+$('mic').onclick=async()=>{if(mic)return;mic=true;try{
+const s=await navigator.mediaDevices.getUserMedia({audio:true}),a=new AudioContext(),an=a.createAnalyser();
+a.createMediaStreamSource(s).connect(an);const d=new Uint8Array(an.fftSize);say('Tiup ke arah mikrofon sekarang!');let last=0;
+(function listen(now=0){an.getByteTimeDomainData(d);const v=Math.sqrt(d.reduce((m,n)=>m+(n-128)**2,0)/d.length);
+if(v>30&&now-last>200){out(lit()[0]);last=now}
+if(lit().length)requestAnimationFrame(listen);else{s.getTracks().forEach(k=>k.stop());a.close();mic=false}})()
+}catch(e){mic=false;say('Mikrofon tidak bisa dipakai di sini. Ketik “tiup” atau tahan tombol tiup.')}};
+let ac,busy;
+function play(){if(busy)return;busy=true;ac=ac||new AudioContext();ac.resume();
+const N=[392,.75,392,.25,440,1,392,1,523,1,494,2,392,.75,392,.25,440,1,392,1,587,1,523,2,392,.75,392,.25,784,1,659,1,523,1,494,1,440,2,698,.75,698,.25,659,1,523,1,587,1,523,2];
+let at=ac.currentTime;for(let i=0;i<N.length;i+=2){const o=ac.createOscillator(),g=ac.createGain(),len=N[i+1]*.45;o.type='triangle';o.frequency.value=N[i];g.gain.setValueAtTime(.2,at);g.gain.exponentialRampToValueAtTime(.001,at+len);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+len);at+=len}
+setTimeout(()=>busy=false,(at-ac.currentTime)*1000)}
+$('song').onclick=play;
+function balloons(){for(let i=0;i<14;i++){const b=document.createElement('button');b.className='balloon';b.setAttribute('aria-label','Pecahkan balon');b.style.cssText=`left:${Math.random()*86}%;animation-delay:${Math.random()*3}s;background:${['#ff7ab8','#ffd766','#7ee8c8','#a97bff'][i%4]}`;b.onclick=()=>{b.remove();boom(30)};b.onanimationend=()=>b.remove();document.body.append(b)}}
+$('party').onclick=balloons;
+$('send').onclick=()=>{const w=$('wish').value.trim();$('wished').textContent=w?'🌠 “'+w+'” sudah terbang ke bintang. Aamiin.':'Tulis harapanmu dulu ya.';if(w){$('wish').value='';boom(60)}};
+$('gift').onclick=()=>{const L=$('letter');if(!L.hidden)return;L.hidden=false;$('gift').textContent='💝';boom();
+const m='Untuk sayang aku,\n\nmakasih ya selalu ada selalu ada di saat abg lagi butuh, selalu ada di saat abg lagi sedih, selalu ada di saat abg bahagia, makasih banyak ya acaaakuuu, salalu sabar sama abg selalu.\n\nmakasihh banyak, lancar teruss segala urusan yg sayangku jalani, dipermudah masalah yg aca hadapi, dan jangan lupa abg selalu ada di sisi aca.\n\nmaaf abg belum ngasih apa apa buat aca, abg cuman bisa bikin ini sekarang, maaf ya.\n\nabg lopyuuu banget buat aca, makasihh yahhh lopyuuu';
+let i=0;const k=setInterval(()=>{L.textContent=m.slice(0,++i);if(i>=m.length)clearInterval(k)},30)};
+$('file').onchange=e=>{const f=e.target.files[0];if(f){$('photo').src=URL.createObjectURL(f);$('photo').style.display='block'}};
+boom(120);
+</script></body></html>
